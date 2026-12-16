@@ -1,13 +1,21 @@
 {
   "domain": "voice_inbox",
   "name": "Voice Inbox",
-  "codeowners": ["@hruba202"],
+  "codeowners": [
+    "@hruba202"
+  ],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "media_source", "panel_custom", "persistent_notification"],
+  "dependencies": [
+    "frontend",
+    "http",
+    "media_source",
+    "panel_custom",
+    "persistent_notification"
+  ],
   "documentation": "https://github.com/hruba202/voice-inbox",
   "integration_type": "service",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/hruba202/voice-inbox/issues",
   "requirements": [],
-  "version": "0.3.2"
+  "version": "0.4.3"
 }

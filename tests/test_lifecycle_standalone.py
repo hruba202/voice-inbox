@@ -124,6 +124,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
                                     http=HTTP(), config_entries=Entries(),
                                     async_add_executor_job=executor)
         self.ns = dict(asyncio=asyncio, Store=Store, Attempts=lambda: None,
+                       FamilyStore=Store,
                        DOMAIN="voice_inbox", PANEL="voice-inbox", MAX_FILES=100,
                        PLATFORMS=["sensor", "binary_sensor"], Path=Path,
                        __file__=str(COMPONENT / "browser.py"),
@@ -136,6 +137,13 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
                            async_panel_exists=lambda hass, panel: panel in self.panels,
                            async_remove_panel=lambda hass, panel: self.panels.discard(panel)),
                        panel_custom=SimpleNamespace(async_register_panel=register_panel))
+        class SettingsStore:
+            def __init__(self, *args): pass
+            async def async_load(self): return None
+        self.ns.update(HAStore=SettingsStore, PROFILES={"tata":"Táta","monika":"Monika","anni":"Anni","roza":"Róza"})
+        for name in ("FamilyView", "FamilyReadView", "FamilyContactsView"):
+            self.ns[name] = type(name, (), {"__init__": lambda self, *args: None})
+        load_definitions("family.py", {"register_family", "remove_family", "validate_settings", "validate_panel_contacts"}, self.ns)
         for name in ("UploadView", "BrowserUploadView", "BrowserStateView", "BrowserAudioView"):
             self.ns[name] = type(name, (), {"__init__": lambda self, *args: None})
         load_definitions("http.py", {"Runtime"}, self.ns)
@@ -158,8 +166,8 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await asyncio.gather(*(self.setup_entry(e) for e in self.entries)), [True]*3)
         self.assertEqual(set(self.runtime.sources), {"annahp", "panel7", "p4"})
         self.assertEqual(self.hass.http.static_calls, 1)
-        self.assertEqual(len(self.hass.http.views), 4)
-        self.assertEqual(self.panel_calls, 1)
+        self.assertEqual(len(self.hass.http.views), 7)
+        self.assertEqual(self.panel_calls, 5)
         self.assertIsNone(self.runtime.coordinator.config_entry)
         self.assertEqual(self.runtime.coordinator.shutdown_calls, 1)
 
@@ -181,7 +189,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(await self.unload(entry))
         self.assertFalse(self.panels)
         await self.setup_entry(self.entries[2])
-        self.assertEqual(self.panel_calls, 2)
+        self.assertEqual(self.panel_calls, 10)
         self.assertEqual(self.hass.http.static_calls, 1)
         self.assertEqual(self.runtime.coordinator.shutdown_calls, 1)
 
@@ -189,7 +197,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         runtime = self.ns["Runtime"]()
         await asyncio.gather(*(self.ns["async_register_browser"](self.hass, runtime) for _ in range(3)))
         self.assertEqual(self.hass.http.static_calls, 1)
-        self.assertEqual(self.panel_calls, 1)
+        self.assertEqual(self.panel_calls, 5)
 
     async def test_static_failure_retry_does_not_repeat_views(self):
         self.hass.http.fail_static_once = True
@@ -197,7 +205,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
             await self.setup_entry(self.entries[0])
         self.assertFalse(self.runtime.sources)
         await self.setup_entry(self.entries[0])
-        self.assertEqual(len(self.hass.http.views), 4)
+        self.assertEqual(len(self.hass.http.views), 7)
         self.assertEqual(self.hass.http.static_calls, 1)
 
     async def test_platform_failure_rolls_back_source_and_retries(self):

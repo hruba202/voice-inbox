@@ -69,6 +69,9 @@ class UploadView(HomeAssistantView):
         if source in rt.active or len(rt.active) >= MAX_CONCURRENT:
             return error(503, "upload_busy")
         try:
+            recipient = request.headers.get("X-Voice-Recipient", "shared")
+            if recipient not in ("shared", "tata", "monika", "anni", "roza"):
+                raise Rejected(400, "invalid_recipient")
             rate, mime = metadata(request.headers)
             length = request.content_length
             if length is None or length <= 0 or "Transfer-Encoding" in request.headers:
@@ -89,7 +92,7 @@ class UploadView(HomeAssistantView):
                 raise Rejected(400, "incomplete_body")
             # Shield the disk commit: client cancellation must not release the source
             # lock while an executor job still owns the buffer / partial file.
-            future = self.hass.async_add_executor_job(rt.store.save, source, bytes(body), rate, mime)
+            future = self.hass.async_add_executor_job(rt.store.save, source, bytes(body), rate, mime, recipient)
             try:
                 saved = await asyncio.shield(future)
             except asyncio.CancelledError:

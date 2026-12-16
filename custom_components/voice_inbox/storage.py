@@ -138,13 +138,19 @@ class Store:
             except OSError:
                 raise Rejected(503, "audio_unavailable") from None
 
-    def save(self, source: str, body: bytes, rate: int, mime: str):
+    def _before_commit(self, path, recipient):
+        """Extension hook called while the store lock is held."""
+
+    def save(self, source: str, body: bytes, rate: int, mime: str, recipient="shared"):
+        if recipient not in ("shared", "tata", "monika", "anni", "roza"):
+            raise Rejected(400, "invalid_recipient")
         if not valid_source(source):
             raise Rejected(400, "invalid_source")
         pcm = decode(body, rate, mime)
         # Serialize global quota checks and commits across all sources.
         with self.lock:
             temporary = None
+            pending_metadata = None
             try:
                 if self.root.is_symlink():
                     raise Rejected(503, "unsafe_storage")
@@ -175,15 +181,23 @@ class Store:
                         wav.writeframes(pcm)
                     raw.flush()
                     os.fsync(raw.fileno())
+                pending_metadata = (directory / name).with_suffix(".json")
+                self._before_commit(directory / name, recipient)
                 os.replace(temporary, directory / name)
                 temporary = None
-                return {"source": source, "file": name, "relative_path": f"vzkazy/{source}/{name}",
+                pending_metadata = None
+                return {"source": source, "file": name, "recipient": recipient, "read": False, "relative_path": f"vzkazy/{source}/{name}",
                         "duration": len(pcm) / (rate * 2), "sample_rate": rate,
                         "time": now.isoformat(), "bytes": len(pcm) + 44,
                         "media_content_id": f"media-source://media_source/{quote(self.media_id, safe='')}/vzkazy/{source}/{name}"}
             except OSError as err:
                 raise Rejected(507 if err.errno in (28, 122) else 503, "storage_unavailable") from None
             finally:
+                if pending_metadata is not None:
+                    try:
+                        pending_metadata.unlink(missing_ok=True)
+                    except OSError:
+                        pass
                 if temporary is not None:
                     try:
                         temporary.unlink(missing_ok=True)

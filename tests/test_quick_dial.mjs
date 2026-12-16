@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {contactChoices,restrictPhone,dialContact} from '../custom_components/voice_inbox/phone_adapter.js';
+const settings={tata:{contact:'dad'},monika:{contact:'mom'},anni:{contact:'ann'},roza:{contact:'rose'}};
+assert.deepEqual(contactChoices('anni',settings,[{label:'Kuchyň',contact:'kitchen'},{label:'Monika',contact:'alias'},{label:'Máma',contact:'mom'},{label:'Já',contact:'ann'}]).map(x=>x.contact),['dad','rose','kitchen']);
+assert.deepEqual(contactChoices('monika',settings).map(x=>x.contact),['dad','ann','rose']);
+let calls=0;
+const card={_softphoneSnapshot:{state:'idle'},_softphoneTargets:()=>[{name:'dad',device_id:'d'},{name:'kitchen',device_id:'k'},{name:'alias',device_id:'m'}],_setSoftphoneTarget(id){this.id=id},_getSoftphoneTargetDevice(){return this._softphoneTargets().find(x=>x.device_id===this.id)},_toggleKeypad(){},async _startCall(){calls++}};
+restrictPhone(card,['dad','kitchen','alias'],['m']);
+assert.deepEqual(card._softphoneTargets().map(x=>x.name),['dad','kitchen']);
+await dialContact(card,'kitchen');assert.equal(card.id,'k');assert.equal(calls,1);
+await assert.rejects(()=>dialContact(card,'mom'));assert.equal(calls,1);
+card._softphoneSnapshot.state='in_call';await assert.rejects(()=>dialContact(card,'dad'));assert.equal(calls,1);
+card._softphoneSnapshot.state='idle';card._setSoftphoneTarget=()=>{};await assert.rejects(()=>dialContact(card,'dad'));assert.equal(calls,1);
+await assert.rejects(()=>card._startCall('mom'));assert.equal(calls,1);
+console.log('Quick dial: filters, aliases, exact selection, busy guard and forbidden destination passed.');

@@ -31,3 +31,6 @@ jobs:
         with:
           node-version: '22'
       - run: node --check custom_components/voice_inbox/recorder.js
+      - run: node --check custom_components/voice_inbox/family.js
+      - run: node --check custom_components/voice_inbox/phone_adapter.js
+      - run: node --test tests/*.mjs

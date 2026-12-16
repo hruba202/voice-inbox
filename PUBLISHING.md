@@ -1,23 +1,14 @@
-# Publishing checklist
+# Publishing the prepared update
 
-This directory is the repository root. Do not upload its parent folder or the old project containing firmware and secrets.
+Repository: https://github.com/hruba202/voice-inbox
 
-Intended public repository: **hruba202/voice-inbox**. It has not been created or uploaded by this preparation task. If choosing another name, change both URLs in `manifest.json` and the links in README before publishing.
+This is a local release candidate, not an uploaded or published release.
 
-1. Review the proposed MIT license, ownership/credits, README and validation report.
-2. Create the repository, enable Issues, set a description and topics such as `home-assistant`, `hacs`, `voice-messages`.
-3. Upload the contents of this directory, including `.github` and `.gitignore`.
-4. Run the Validate workflow. Fix any failing HACS, hassfest or test checks; do not ignore them. The local checks do not predict that these actions will pass.
-5. Test installation through a custom repository and update from 0.3.1 on a test HA instance. Record the tested HA versions in VALIDATION.md.
-6. Publish a full GitHub release `v0.3.2` only when checks pass. A Git tag alone is not a full release. Standard source-tree distribution is configured; no special ZIP asset is required by hacs.json.
-7. Share the custom repository link. Later request catalog inclusion in `hacs/default` (integration category).
+1. Review and upload this repository content, including `.github`, without the outer folder. Preserve the existing repository and integration domain.
+2. Run Validate and require HACS, hassfest and all tests to pass. Local tests do not replace these jobs.
+3. Test an update of the existing installed version on HA and the actual phone/recorder workflows. Record results in VALIDATION.md.
+4. Create a GitHub Release with tag `v0.4.3` from the validated commit. Paste RELEASE_NOTES.md as the user-facing description. Do not use a reviewer discussion as release notes.
+5. Publish as the normal latest release only after those checks. A draft or prerelease is useful for testing but is not the normal stable update channel.
+6. This repository uses source-tree distribution; hacs.json does not require a separate release ZIP asset. The repository ZIP supplied locally is for updating source files, not a HA backup.
 
-The installed integration contains a local `brand/icon.png`. Its acceptance by the current validator must be confirmed by the workflow; provide the corresponding Home Assistant Brands entry if required by the supported older HACS version.
-
-Sources checked during preparation:
-- https://contributors.home-assistant.io/marketplace/guides/catalog/
-- https://contributors.home-assistant.io/marketplace/reference/repository-structure/
-- https://contributors.home-assistant.io/marketplace/reference/hacs-json/
-- https://contributors.home-assistant.io/marketplace/reference/validation/
-
-Public catalog review is separate from custom-repository installation and is not guaranteed. Publishing or adding to the catalog does not deploy the integration to the owner's HA.
+Do not delete existing accounts or integrations. Marketplace catalog approval is separate from releases in this already existing repository. No release or tag was pushed by this preparation task.

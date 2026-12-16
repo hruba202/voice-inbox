@@ -1,4 +1,4 @@
-"""Administrator-only recorder UI; independent of the LAN device upload API."""
+"""Signed-in family recorder UI; independent of the LAN device upload API."""
 from pathlib import Path
 from aiohttp import web
 from homeassistant.components import frontend, panel_custom
@@ -6,13 +6,14 @@ from homeassistant.components.http import StaticPathConfig
 from .const import MAX_FILES
 from .http import UploadView, error
 from .storage import Rejected
+from .family import register_family
 
 PANEL = "voice-inbox"
 
 
 def administrator(request):
     user = request.get("hass_user")
-    return user is not None and user.is_admin
+    return user is not None
 
 
 class BrowserUploadView(UploadView):
@@ -77,10 +78,17 @@ async def async_register_browser(hass, runtime):
         if not runtime.browser_static_registered:
             await hass.http.async_register_static_paths([
                 StaticPathConfig("/voice_inbox_static/recorder.js",
-                                 str(Path(__file__).parent / "recorder.js"), False)])
+                                 str(Path(__file__).parent / "recorder.js"), False),
+                StaticPathConfig("/voice_inbox_static/family.js",
+                                 str(Path(__file__).parent / "family.js"), False),
+                StaticPathConfig("/voice_inbox_static/family_ui.js",
+                                 str(Path(__file__).parent / "family_ui.js"), False),
+                StaticPathConfig("/voice_inbox_static/phone_adapter.js",
+                                 str(Path(__file__).parent / "phone_adapter.js"), False)])
             runtime.browser_static_registered = True
         if not frontend.async_panel_exists(hass, PANEL):
             await panel_custom.async_register_panel(
                 hass, frontend_url_path=PANEL, webcomponent_name="voice-inbox-panel",
                 sidebar_title="Hlasové vzkazy", sidebar_icon="mdi:microphone-message",
-                module_url="/voice_inbox_static/recorder.js?v=0.3.1", require_admin=True)
+                module_url="/voice_inbox_static/recorder.js?v=0.4.3", require_admin=False)
+        await register_family(hass, runtime)

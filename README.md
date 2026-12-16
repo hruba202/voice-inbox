@@ -7,11 +7,11 @@ Record a short voice message in your browser or upload audio from an ESPHome dev
 Created by **hruba202 with assistance from OpenAI ChatGPT / Codex**.
 - You can use the voice inbox with this doorbell integration, for which it was created:
 - https://github.com/hruba202/p4-doorbell
-## Status
+## Current update: 0.4.3
 
-Version 0.3.2 packages the existing 0.3.1 integration for HACS / Marketplace. Recording from a browser and an ESP32-P4 has been reported working by the project owner. The new package still needs a clean-install and update test; it is **not yet approved for the public Marketplace catalog**. See [VALIDATION.md](VALIDATION.md).
+Adds family message panels and optional calls through existing VoIP Stack accounts. See [release notes](RELEASE_NOTES.md) for upgrading from 0.3.2 and [validation](VALIDATION.md) for remaining runtime checks. The recorder still works without VoIP Stack.
 
-The intended repository is `hruba202/voice-inbox`; links below become usable after it is published. The configuration form supports English and Czech. The recorder panel, entity names and quota notifications currently use Czech.
+Family panels currently use Czech and the built-in profiles Táta, Monika, Anni and Róza. An administrator assigns existing phones and extra panel contacts. Contact filtering is a UI convenience, not server-side access control. Personal artwork is not included; an existing optional `/local/voice-inbox/roza-katseye.jpg` can be reused.
 
 ## Features
 
@@ -23,7 +23,7 @@ The intended repository is `hruba202/voice-inbox`; links below become usable aft
 - Events after successful storage and on quota warnings/rejections.
 - 100 WAV files across all sources; warning at 80%, rejection at capacity. **No automatic deletion.**
 
-VoIP Stack, a particular ESP32 board, speech recognition and cloud transcription are not required. This integration does not start the microphone of an ESP device or provide telephone calls; firmware sends its own completed recording.
+VoIP Stack, a particular ESP32 board, speech recognition and cloud transcription are not required. Firmware sends its own completed recording. Optional family calls use the separately installed VoIP Stack card; this integration does not implement SIP or start an ESP microphone.
 
 ## Install
 

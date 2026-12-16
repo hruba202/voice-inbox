@@ -4,6 +4,8 @@ from homeassistant.const import Platform
 from .const import DOMAIN
 from .http import Runtime, UploadView
 from .storage import Store, select_media_directory
+from .family_store import FamilyStore
+from .family import remove_family
 from .coordinator import InboxCoordinator
 from .browser import async_register_browser, PANEL
 from homeassistant.components import frontend
@@ -17,7 +19,7 @@ async def async_setup_entry(hass, entry):
         raise ConfigEntryNotReady(str(exc)) from None
     if DOMAIN not in hass.data:
         runtime = Runtime()
-        runtime.store = Store(media_path / "vzkazy", media_id)
+        runtime.store = FamilyStore(media_path / "vzkazy", media_id)
         runtime.coordinator = InboxCoordinator(hass, runtime.store)
         hass.data[DOMAIN] = runtime
         hass.http.register_view(UploadView(hass, runtime))
@@ -40,6 +42,7 @@ async def async_setup_entry(hass, entry):
             await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
             if not runtime.sources:
                 frontend.async_remove_panel(hass, PANEL)
+                remove_family(hass)
             raise
     return True
 
@@ -63,4 +66,5 @@ async def async_unload_entry(hass, entry):
             return False
         if not runtime.sources:
             frontend.async_remove_panel(hass, PANEL)
+            remove_family(hass)
     return True

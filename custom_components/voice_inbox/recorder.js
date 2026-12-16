@@ -1,5 +1,5 @@
-/* No upload keys: all browser requests use the signed-in HA administrator. */
-class VoiceInboxPanel extends HTMLElement {
+/* No upload keys: browser requests use the signed-in HA user. */
+export class VoiceInboxPanel extends HTMLElement {
   set hass(value) { this._hass = value; this.initialize(); }
   connectedCallback() { this.initialize(); }
   disconnectedCallback() {
@@ -8,8 +8,8 @@ class VoiceInboxPanel extends HTMLElement {
     this.audioURL = null;
   }
   initialize() {
-    if (!this.isConnected || !this._hass || this.shadowRoot) return;
-    this.attachShadow({mode: "open"});
+    if (!this.isConnected || !this._hass || this.shadowRoot?.childNodes.length) return;
+    if (!this.shadowRoot) this.attachShadow({mode: "open"});
     this.shadowRoot.innerHTML = `
       <style>
         :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Arial,sans-serif)}
@@ -168,7 +168,7 @@ class VoiceInboxPanel extends HTMLElement {
       const samples = (await offline.startRendering()).getChannelData(0);
       const pcm = new ArrayBuffer(samples.length * 2), view = new DataView(pcm);
       samples.forEach((sample,i) => { const value = Math.max(-1,Math.min(1,sample)); view.setInt16(i*2, Math.round(value * (value < 0 ? 32768 : 32767)), true); });
-      const response = await this.request("/api/voice_inbox/browser/upload", {method:"POST", headers:{"Content-Type":"application/octet-stream","X-Voice-Source":source,"X-Audio-Rate":"16000","X-Audio-Bits":"16","X-Audio-Channels":"1"}, body:pcm});
+      const response = await this.request("/api/voice_inbox/browser/upload", {method:"POST", headers:{"Content-Type":"application/octet-stream","X-Voice-Source":source,"X-Voice-Recipient":this.recordRecipient || "shared","X-Audio-Rate":"16000","X-Audio-Bits":"16","X-Audio-Channels":"1"}, body:pcm});
       const item = await response.json();
       if (response.status !== 201 || !item.file) throw new Error("Server nepotvrdil uložení vzkazu.");
       saved = true;
